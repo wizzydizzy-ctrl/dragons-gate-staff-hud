@@ -1,6 +1,6 @@
 # Complete DGHUD Guide
 
-Applies to DGHUD **v0.3.110**. Older screenshots and messages may use different labels.
+Applies to DGHUD **v0.3.111**. Older screenshots and messages may use different labels.
 
 DGHUD is a Mudlet HUD for Dragons Gate. It organizes important character information, communication, navigation, and utility tools around the normal game display. It does not replace Dragons Gate commands, and it does not require you to edit Lua scripts for ordinary use.
 
@@ -24,7 +24,15 @@ dghud check
 
 To install a newer release, run `dghud update`. If it reports that you are already current, nothing is reinstalled. Use `dghud refresh` for stale character information instead.
 
-## What's new in v0.3.110
+## What's new in v0.3.111
+
+- Input alignment pauses safely on Mudlet 5.1.0, preventing DGHUD from applying the margin involved in the oversized-input bug. Existing original input settings are restored without clearing a saved ON choice; Options shows **ON (PAUSED)** with an explanation. An unknown Mudlet version also pauses alignment.
+- The Autoroller settings now include **MINIMUMS ONLY (DRAFT)**. It requires your characteristic minimums, removes the unconditional score override and optional pool-count requirements, and selects **MY MINIMUMS + AUTO** for arranged pools. Click **SAVE** to apply; Cancel leaves saved settings unchanged.
+- Your stat targets, sounds, safety cap, delay, and logging stay unchanged. No extra INFO commands, game queries, or update behavior were added.
+
+See [input alignment](OPTIONS_AND_DISPLAY.md#align-command-input) and [Minimums Only](AUTOROLLER.md#minimums-only-preset).
+
+## Previous changes in v0.3.110
 
 Staff WHO formatting now recognizes both `who` and `who all`, including personal aliases that send `who all`. Reports sort by Access first, then **room number from lowest to highest**, so people in the same room appear together within their Access group. Equal rooms retain the game's original order. IP addresses stay visible but are no longer a sorting key.
 

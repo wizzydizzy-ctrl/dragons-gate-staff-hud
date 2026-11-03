@@ -2,7 +2,7 @@
 
 The independently versioned Staff edition of the bronze-and-jade Mudlet 5 HUD for Dragons Gate. It displays confirmed `Char.Status`, `Char.Vitals`, and `Room` GMCP values, including `weapon_readied` and `shield_readied`.
 
-Documentation covers **DGHUD v0.3.110**.
+Documentation covers **DGHUD v0.3.111**.
 
 ## Quick start
 
@@ -43,7 +43,16 @@ dghud update
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | Clear next steps for common problems. |
 | [Support, privacy, and saved files](docs/SUPPORT_PRIVACY_AND_FILES.md) | Feedback, debug reports, local files, and backups. |
 
-## Latest changes — v0.3.110
+## Latest changes — v0.3.111
+
+- Input alignment is safely paused on Mudlet 5.1.0, where horizontal input margins can make the command line grow while typing. The prior native input layout is restored, and a saved ON preference stays saved as **ON (PAUSED)**.
+- If Mudlet's version cannot be checked, alignment also pauses instead of applying an unverified margin. The rest of the HUD remains available; updates do not reset your preference.
+- **OPTIONS → AUTOROLLER → MINIMUMS ONLY (DRAFT)** sets up strict characteristic minimums without a high-total bypass. Review your minimums and click **SAVE**; the preset does not start rolling or send commands.
+- The preset preserves your characteristic targets, alert sounds, maximum-roll safety cap, delay, and logging preferences. Help now explains why hard-stop OFF is different from normal-target OFF and why GAME AUTO does not enforce individual minimums.
+
+See [input alignment](docs/OPTIONS_AND_DISPLAY.md#align-command-input) and [Minimums Only](docs/AUTOROLLER.md#minimums-only-preset).
+
+## Previous changes — v0.3.110
 
 - Fixed WHO sorting not starting when a personal `who` alias sends `who all`. Both commands now work without changing personal aliases.
 - Staff WHO lists group by **Sysop → Admin → GM → Designer → Supporter → Normal**, then by **room number, lowest first**. Unknown Access labels remain alphabetically before Normal; equal room numbers keep the original order.
