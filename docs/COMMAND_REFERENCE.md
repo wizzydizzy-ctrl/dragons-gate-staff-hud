@@ -2,7 +2,7 @@
 
 [Back to the Complete DGHUD Guide](DGHUD_GUIDE.md)
 
-Applies to DGHUD v0.4.6.
+Applies to DGHUD v0.4.7.
 
 Use the lowercase commands shown below. Skill filters ignore case; other HUD aliases may require the exact lowercase spelling.
 
@@ -44,6 +44,20 @@ Manually run the game's `who` or `who all` command. Personal aliases that turn `
 Within each access group, **room numbers sort numerically from lowest to highest** (2 before 10 before 100). Equal room numbers keep the game's original order; a parenthesized attached character line stays with its owner. IP addresses stay visible but do not affect sorting. The adventurer count and unrelated output stay unchanged.
 
 This only formats a complete, manually requested staff report. It adds no WHO queries, permissions, chat forwarding, debug uploads, or separate storage for usernames/IP addresses. The Player HUD is unchanged. Missing, malformed, or mismatched record counts leave the original report alone.
+
+## Shopping commands
+
+See [Shopping and rune renewals](HUD_SCREEN_AND_CHARACTER_DATA.md#shopping-and-rune-renewals) for receipts and optional history.
+
+| Command | Purpose |
+|---|---|
+| `dghud insights` | Open Character Insights. |
+| `dghud shop` | Review purchases, sales, renewals and unanswered requests. |
+| `dghud shop find <text>` | Find previous purchases and prices. |
+| `dghud shop want <item>` | Add a supply for this session. |
+| `dghud shop remove <item>` | Remove it from the list. |
+| `dghud shop budget 500sp` | Set a reminder per visit. Also accepts gold such as `5gp`, or `off`. |
+| `dghud shop clear` | Show how to clear shopping history for this character. |
 
 ## Rune renewal and training shortcuts
 
