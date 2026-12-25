@@ -1,6 +1,6 @@
 # Complete DGHUD Guide
 
-This guide covers DGHUD **v0.4.23** including the [quiet character refresh](#what-happens-after-character-login). Older screenshots and messages may use different labels.
+This guide covers DGHUD **v0.4.24** including the [quiet character refresh](#what-happens-after-character-login). Older screenshots and messages may use different labels.
 
 DGHUD is a Mudlet HUD for Dragons Gate. It organizes important character information, communication, navigation, and utility tools around the normal game display. It does not replace Dragons Gate commands, and it does not require you to edit Lua scripts for ordinary use.
 
@@ -24,7 +24,14 @@ dghud check
 
 To install a newer release, run `dghud update`. If it reports that you are already current, nothing is reinstalled. Use `dghud refresh` for stale character information instead.
 
-## What's new in v0.4.23
+## What's new in v0.4.24
+
+- **Smoother map zoom.** Scroll up or down with two fingers on a trackpad to zoom in small steps. Scroll sideways to pan. The embedded map and Large Map skip unnecessary redraws at the zoom limits.
+- **Keep dragging across the edge.** The map follows the pointer while you hold the button and stops when you let go. Quick drags are less likely to cause a pause.
+- **Move the Large Map more easily.** Drag the green title to restore and move a maximized map inside Mudlet. The separate window now uses its actual position on supported clients, including on a second monitor.
+- **Safer room double-clicks.** Finishing a drag or waiting for a redraw won’t accidentally activate a previously selected room.
+
+## Changes in v0.4.23
 
 - **Double-click a room on the Staff Large Map to teleport there.** This works in the pop-out window and inside Mudlet, even when there’s no mapped walking route.
 - **Prefer to walk?** Click once to preview the route, then choose **Walk**. Double-clicking the embedded map still walks. **Preview World Map** stays read-only.

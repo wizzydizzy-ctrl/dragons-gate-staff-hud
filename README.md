@@ -2,7 +2,7 @@
 
 The independently versioned Staff edition of the bronze-and-jade Mudlet 5 HUD for Dragons Gate. It displays confirmed `Char.Status`, `Char.Vitals`, and `Room` GMCP values, including `weapon_readied` and `shield_readied`.
 
-Documentation covers **DGHUD v0.4.23** including the [quiet character refresh](#quiet-character-refresh).
+Documentation covers **DGHUD v0.4.24** including the [quiet character refresh](#quiet-character-refresh).
 
 ## Quick start
 
@@ -44,7 +44,14 @@ dghud update
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | Clear next steps for common problems. |
 | [Support, privacy, and saved files](docs/SUPPORT_PRIVACY_AND_FILES.md) | Feedback, debug reports, local files, and backups. |
 
-## Latest changes — v0.4.23
+## Latest changes — v0.4.24
+
+- **Smoother map zoom.** Scroll up or down with two fingers on a trackpad to zoom in small steps. Scroll sideways to pan. The embedded map and Large Map skip unnecessary redraws at the zoom limits.
+- **Keep dragging across the edge.** The map follows the pointer while you hold the button and stops when you let go. Quick drags are less likely to cause a pause.
+- **Move the Large Map more easily.** Drag the green title to restore and move a maximized map inside Mudlet. The separate window now uses its actual position on supported clients, including on a second monitor.
+- **Safer room double-clicks.** Finishing a drag or waiting for a redraw won’t accidentally activate a previously selected room.
+
+## Previous changes — v0.4.23
 
 - **Double-click a room on the Staff Large Map to teleport there.** This works in the pop-out window and inside Mudlet, even when there’s no mapped walking route.
 - **Prefer to walk?** Click once to preview the route, then choose **Walk**. Double-clicking the embedded map still walks. **Preview World Map** stays read-only.
