@@ -2,7 +2,7 @@
 
 [Back to the Complete DGHUD Guide](DGHUD_GUIDE.md)
 
-Applies to DGHUD v0.4.22. To check for an update without installing it, enter:
+Applies to DGHUD v0.4.23. To check for an update without installing it, enter:
 
 ```text
 dghud check
@@ -52,7 +52,13 @@ If a backup fails verification, keep the current map open. You can still browse 
 4. Check the return warning before choosing **Walk**. **Walk anyway?** means DGHUD could not confirm a route back. A mapped return can still be blocked in the game.
 5. Click **Stop** or enter `walkstop` to cancel. If the HUD offers **Find detour**, check the alternate path before starting again.
 
-A single click previews a route on an active map. Double-clicking a selected room can start a walk. Use **Preview World Map** for browsing with movement disabled. The game must report your location before the HUD can plan a walk from it.
+### Teleporting on the Staff Large Map
+
+Double-click a room on the active **Large Map** to send `teleport <room number>` immediately. The room can be in another area, even without a walking route. This works both inside Mudlet and in the pop-out window. Double-clicking the title still resizes the window.
+
+Wait for the game to report your current room and finish any movement first. Use **Stop** if a walk is in progress. The game checks your permissions and the marker moves only after the game confirms your new room.
+
+To walk, click once and choose **Walk**. Double-clicking a room on the embedded map still uses the walker. Use **Preview World Map** to browse with all movement disabled.
 
 ### Hidden passages
 

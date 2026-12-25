@@ -1,6 +1,8 @@
-# DGHUD v0.4.22 manual acceptance checklist
+# DGHUD v0.4.23 manual acceptance checklist
 
 This is a checklist for a disposable test profile, not a claim that these live checks were performed. Never use it as permission to change a live profile or publish a release.
+
+For v0.4.23, intercept outgoing commands offline. In both Large Map window modes, click a room once and verify a route preview. Double-click the room and check for exactly one `teleport <room number>`, including when no route exists. Verify the marker waits for the room report. Confirm **Walk** and embedded double-clicks still walk. Check that read-only previews, header double-clicks and drags send no movement commands.
 
 For v0.4.21, pin one skill, rune and prepared spell. Verify their order in the sidebar and in the next manual reports. Switch characters and check that the two sets of pins stay separate. Verify the Since Reset timer advances and returns to zero on Restart. Replay continuous attacks and check the countdown in Refresh Settings and the number of confirmed reports.
 

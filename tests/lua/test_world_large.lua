@@ -106,6 +106,106 @@ local function maps(fn)
   end)
 end
 
+local function mapClick(e,hit)
+  e.image.ClickCallback(hit)
+  e.image.ReleaseCallback(hit)
+end
+
+local function staffMap(h)
+  local sent={}
+  h.settings={edition="staff"}
+  function h.adapter:sendCommand(command) sent[#sent+1]=command end
+  local v=assert(Large.open(h,1))
+  local e=v.embed
+  return v,e,sent,{x=e.width/2+v.frame.scale,y=e.height/2,button="LeftButton"}
+end
+
+test("Staff Large Map previews first, teleports once on double click and waits for the room report",function()
+  maps(function(h)
+    local v,e,sent,hit=staffMap(h)
+    assert(e.image.ToolTip:find("teleport",1,true))
+    mapClick(e,hit)
+    eq(#sent,0); eq(v.preview.destination,2); contains(e.caption,"Walk")
+    e.image.DoubleClickCallback(hit); e.image.ReleaseCallback(hit)
+    eq(#sent,1); eq(sent[1],"teleport 2")
+    eq(v.preview,nil); eq(v.current,1); contains(e.status,"Teleport requested")
+    e.image.DoubleClickCallback(hit); eq(#sent,1)
+    assert(v:move(2)); eq(v.current,2); eq(v.frame.x,1)
+    local here={x=e.width/2,y=e.height/2}
+    mapClick(e,here); e.image.DoubleClickCallback(here); eq(#sent,1)
+  end)
+end)
+
+test("Staff Large Map can teleport across areas even with no known walking route",function()
+  maps(function(h)
+    function h.map:route() return nil,"no route" end
+    local v,e,sent=staffMap(h)
+    e.search.Action("#20"); e.rows[1].ClickCallback()
+    eq(#sent,0); eq(v.frame.area,2); eq(v.follow,false)
+    local hit={x=e.width/2,y=e.height/2}
+    mapClick(e,hit); contains(e.status,"No known route"); eq(#sent,0)
+    e.image.DoubleClickCallback(hit)
+    eq(#sent,1); eq(sent[1],"teleport 20"); eq(v.follow,true); eq(v.current,1)
+  end)
+end)
+
+test("Staff Walk button and embedded double click keep walking, Player Large Map also walks",function()
+  maps(function(h)
+    local walked={}
+    function h:walkTo(id) walked[#walked+1]=id; return true end
+    local v,e,sent,hit=staffMap(h)
+    mapClick(e,hit); e.caption.ClickCallback(hit); eq(walked[1],2)
+    local m=setmetatable({hud=h,width=92,height=80,top=0,
+      image=Geyser.Label:new({name="mini"}),caption=Geyser.Label:new({})},require("world_embed"))
+    m:bind()
+    local mini=assert(Window.open(h,1,m))
+    local pos={x=m.width/2+mini.frame.scale,y=m.height/2}
+    mapClick(m,pos); mini:receive("teleport 2\n"); m.image.DoubleClickCallback(pos)
+    eq(walked[2],2); eq(#sent,0)
+    h.settings.edition="player"
+    local player=assert(Large.open(h,1))
+    local pe=player.embed
+    mapClick(pe,hit); player:receive("teleport 2\n"); pe.image.DoubleClickCallback(hit)
+    eq(walked[3],2); eq(#walked,3); eq(#sent,0)
+    assert(not pe.image.ToolTip:find("teleport",1,true))
+  end)
+end)
+
+test("Staff teleport ignores drags, non-primary clicks, stale views and movement in progress",function()
+  maps(function(h,data)
+    local v,e,sent,hit=staffMap(h)
+    e.image.DoubleClickCallback(hit)
+    mapClick(e,hit)
+    e.image.DoubleClickCallback({x=hit.x,y=hit.y,button="RightButton"})
+    e.image.DoubleClickCallback({x=0,y=0})
+    e.image.ClickCallback(hit); e.image.MoveCallback({x=hit.x+4,y=hit.y})
+    e.image.DoubleClickCallback(hit)
+    v:receive("teleport 2\nlook\n"); v:receive("teleport 20\n")
+    h.automapper.pending={}; e.image.DoubleClickCallback(hit); h.automapper.pending=nil
+    h.moving=true; e.image.DoubleClickCallback(hit); h.moving=false
+    h.map_collections={active=function() return {id="other"} end}
+    e.image.DoubleClickCallback(hit); h.map_collections=nil
+    h.map.isOwned=function() return false end
+    e.image.DoubleClickCallback(hit); h.map.isOwned=function() return true end
+    h.automapper.currentRoom=function() return nil end
+    e.image.DoubleClickCallback(hit); h.automapper.currentRoom=function() return 1 end
+    local preview=assert(Large.open(h,1,data))
+    e.image.DoubleClickCallback(hit)
+    local p=preview.embed
+    mapClick(p,hit); p.image.DoubleClickCallback(hit); preview:receive("teleport 2\n")
+    eq(#sent,0)
+  end)
+end)
+
+test("Staff teleport send failures never fall back to walking",function()
+  maps(function(h)
+    local v,e,_,hit=staffMap(h)
+    function h.adapter:sendCommand() return nil,"disconnected" end
+    mapClick(e,hit); e.image.DoubleClickCallback(hit)
+    contains(e.status,"Could not send teleport"); eq(v.current,1)
+  end)
+end)
+
 test("Large Map and embedded browsing stay independent through movement and Recenter",function()
   maps(function(h)
     local large=assert(Large.open(h,1))
@@ -491,6 +591,20 @@ end
 local function pointer(x,y)
   return {globalX=x,globalY=y,button="LeftButton",x=2,y=2}
 end
+
+test("Floating Staff Large Map separates double-clicking a room from resizing the window",function()
+  floating(function(h,ui)
+    h.settings={edition="staff"}
+    local v=ui:open()
+    local e=v.embed
+    local hit={x=e.width/2+20,y=e.height/2,button="LeftButton"}
+    mapClick(e,hit); e.image.DoubleClickCallback(hit)
+    eq(v.requests[1],"preview 2\n"); eq(v.requests[2],"teleport 2\n")
+    e.header.DoubleClickCallback(pointer(100,100)); ui:flush()
+    eq(#v.requests,2)
+    e.close.ClickCallback(); ui:closed(e.popout or ui.last)
+  end)
+end)
 
 test("Floating Large Map parents every control and coalesces only its own resize events",function()
   floating(function(h,ui)

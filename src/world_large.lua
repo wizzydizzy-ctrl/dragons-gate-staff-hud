@@ -255,7 +255,8 @@ function Large:display(hint)
     info=title.." · "..detail
   end
   paint(self.info,info,"#e9d6a2")
-  self.image:setToolTip(escape(info))
+  local hintTeleport=self.teleportOnDoubleClick and v.current and not self.hud.walker:active()
+  self.image:setToolTip(escape(info)..(hintTeleport and "<br>Double-click a room to teleport" or ""))
   local browsing,tip=self:recenterHint(v)
   -- The header can shrink to just a drag handle. Keep the cue on the
   -- existing button, separate from room details and the route controls.
@@ -266,6 +267,7 @@ function Large:display(hint)
     or not v.known[v.current] and "No current room yet · Drag to pan · Scroll to zoom"
     or hint
     or browsing and "Recenter to follow your room"
+    or hintTeleport and "Click to preview · Double-click a room to teleport"
     or "Click a room to preview a route · Drag to pan · Scroll to zoom"
   local brief=status
   if self.action=="confirm" and #status*7>self.width-110 then
@@ -554,7 +556,8 @@ function Large:resize()
 end
 
 function Large:bind()
-  Embed.bind(self)
+  self.teleportOnDoubleClick=not self.readOnly and self.hud.settings and self.hud.settings.edition=="staff"
+  Embed.bind(self,self.teleportOnDoubleClick and "teleport" or "walk")
   self.retry:setClickCallback(function(e) self:retryRoute(e) end)
   -- The shared click bindings offer walking. In preview mode inspection must
   -- also work with no active mapper, walker, or current room.

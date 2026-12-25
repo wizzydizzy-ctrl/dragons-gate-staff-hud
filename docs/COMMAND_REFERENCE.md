@@ -2,7 +2,7 @@
 
 [Back to the Complete DGHUD Guide](DGHUD_GUIDE.md)
 
-This reference covers DGHUD v0.4.22 including the [quiet character refresh](#normal-game-commands-dghud-reads).
+This reference covers DGHUD v0.4.23 including the [quiet character refresh](#normal-game-commands-dghud-reads).
 
 Use the lowercase commands shown below. Skill filters ignore case; other HUD aliases may require the exact lowercase spelling.
 
@@ -165,7 +165,7 @@ Each character refresh includes `delay`. DGHUD can also request a separate check
 | `dghud map world preview` | Browse the included map without switching or walking. |
 | `dghud map world use` | Save and verify the entire Mudlet map, including personal rooms, then switch to your World Map copy. |
 | `dghud map world keep` | Keep the current map and dismiss the first-run choice. |
-| `dghud map large` / `dghud map close` | Open or close Large Map. It opens in a separate window when supported. |
+| `dghud map large` / `dghud map close` | Open or close Large Map. Double-click a room to teleport. Click once and choose **Walk** to walk there. |
 | `dghud map zoom in` / `dghud map zoom out` | Change the zoom in Large Map. |
 | `dghud map native` / `dghud map embedded` | Show the native editor or return to the embedded drawing. |
 | `dghud mapstatus` | Report current room, managed count, walk target, latest status, and latest error. |

@@ -2,7 +2,7 @@
 
 The independently versioned Staff edition of the bronze-and-jade Mudlet 5 HUD for Dragons Gate. It displays confirmed `Char.Status`, `Char.Vitals`, and `Room` GMCP values, including `weapon_readied` and `shield_readied`.
 
-Documentation covers **DGHUD v0.4.22** including the [quiet character refresh](#quiet-character-refresh).
+Documentation covers **DGHUD v0.4.23** including the [quiet character refresh](#quiet-character-refresh).
 
 ## Quick start
 
@@ -44,7 +44,13 @@ dghud update
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | Clear next steps for common problems. |
 | [Support, privacy, and saved files](docs/SUPPORT_PRIVACY_AND_FILES.md) | Feedback, debug reports, local files, and backups. |
 
-## Latest changes — v0.4.22
+## Latest changes — v0.4.23
+
+- **Double-click a room on the Staff Large Map to teleport there.** This works in the pop-out window and inside Mudlet, even when there’s no mapped walking route.
+- **Prefer to walk?** Click once to preview the route, then choose **Walk**. Double-clicking the embedded map still walks. **Preview World Map** stays read-only.
+- The map waits for the game to confirm your new room. If you’re already walking, stop the walk before teleporting.
+
+## Previous changes — v0.4.22
 
 - **Game Time now syncs automatically.** DGHUD checks the game clock at login, on a full refresh and during scheduled refreshes. This fixes a blank clock after login or a HUD reload.
 - **Choose when to sync.** Under **Options → Refresh Settings**, turn **Game Time** off to skip scheduled time checks. Login and full refreshes still check all ten reports.
@@ -657,7 +663,7 @@ Walking sends exactly one command at a time and waits for the expected GMCP room
 
 The HUD's optional **OPTIONS → Keybindings** panel can create temporary, HUD-owned number-pad controls. It starts off, never replaces personal Mudlet keys, and removes only the temporary keys it created. On macOS, use the numeric keypad normally; on Windows, keep Num Lock on.
 
-Use **−**, **Center** and **+** to adjust the embedded map. **Change Map** (⇄) switches collections. **Large Map** (↗) opens a searchable view. **Map Settings** includes naming, mapping and cleanup controls.
+Use **−**, **Center** and **+** to adjust the embedded map. **Change Map** (⇄) switches collections. **Large Map** (↗) opens a searchable view. Double-click a room there to teleport, or click once and choose **Walk** to follow a route. **Map Settings** includes naming, mapping and cleanup controls.
 
 The HUD tags only its own rooms and areas with `dghud.owner=DragonsGateHUD`. It refuses to rewrite an existing unowned room or area and never deletes personal map data. Successfully owned map data is eligible for deletion only through the explicit, confirmed cleanup controls described below; failed creations may also be rolled back transactionally. Discovered canonical rooms, partitions, observed exits, coordinates, and native per-area zoom otherwise remain when the HUD reloads, updates, or is uninstalled. `dghud mapstatus` reports only whether mapping is enabled, the current room, the number of rooms managed during the HUD session, an active walking destination, the latest mapper status, and the latest actual mapper error. Routine stops such as `walkstop`, manual movement, route replacement, and shutdown update the status but do not overwrite the last error. It does not dump room names, routes, personal map records, or unrelated data.
 

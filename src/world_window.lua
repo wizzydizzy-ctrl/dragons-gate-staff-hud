@@ -155,7 +155,24 @@ function Window:progress(walker,command)
   return self:notice({op="status",kind="step",status=message,short=index.."/"..total.." · "..command})
 end
 
--- Both Geyser surfaces use the same local selection and walk actions.
+-- Teleports need a valid selection but no walking route. Only a subsequent
+-- room report can move the marker or update the mapper's current room.
+local function teleport(self,id)
+  local hud=self.hud
+  if hud.automapper.pending then
+    return self:notice({op="status",status="Wait for the current move to finish"})
+  end
+  local ok,sent,err=pcall(hud.adapter.sendCommand,hud.adapter,"teleport "..id)
+  if not ok or sent==false or err~=nil then
+    return self:notice({op="status",status="Could not send teleport to #"..id})
+  end
+  self.preview=nil
+  self.embed:reset()
+  self.follow=true
+  return self:notice({op="preview",destination=id,status="Teleport requested to #"..id})
+end
+
+-- Both Geyser surfaces use the same selection and movement checks.
 function Window:receive(line)
   local hud=self.hud
   if not self:isRunning() or not hud.started or type(line)~="string" then return end
@@ -174,13 +191,17 @@ function Window:receive(line)
     if hud.walker:active() then hud.walker:stop("requested") end
     return
   end
-  if action~="walk" and action~="confirm" and action~="preview" and action~="detour" then return end
+  if action=="teleport" then
+    if not hud.settings or hud.settings.edition~="staff" or self~=hud.large_map_view_id
+        or not self.embed.large or self.embed.readOnly or self.embed.selected~=id then return end
+  elseif action~="walk" and action~="confirm" and action~="preview" and action~="detour" then return end
   if not id or not self.known[id] or not hud.map:isOwned(id) then return end
   local current=hud.automapper:currentRoom()
   if not current or current~=self.current or current==id or hud.walker:active() then
     self:notice({op="status",status=hud.walker:active() and "Stop the current walk first" or "Check your location"})
     return
   end
+  if action=="teleport" then return teleport(self,id) end
   return selectRoom(self,action,id)
 end
 

@@ -187,7 +187,7 @@ function Embed.leftButton(e)
   return not e or not e.button or e.button=="LeftButton"
 end
 
-function Embed:bind()
+function Embed:bind(doubleClickAction)
   local image=self.image
   image:setClickCallback(function(e)
     self.drag=nil
@@ -232,10 +232,13 @@ function Embed:bind()
   end)
   image:setDoubleClickCallback(function(e)
     local v=active(self)
+    local drag=self.drag
     self.drag=nil
-    if not Embed.leftButton(e) then return end
+    if not Embed.leftButton(e) or (drag and (drag.moved or drag.walking)) then return end
     local id=self:hit(e)
-    if v and id and id==self.selected and id~=v.current and self.action~="detour" then v:receive("walk "..id.."\n") end
+    if v and id and id==self.selected and id~=v.current and self.action~="detour" then
+      v:receive((doubleClickAction or "walk").." "..id.."\n")
+    end
   end)
   image:setWheelCallback(function(e)
     local v=active(self)
