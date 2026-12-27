@@ -206,6 +206,7 @@ function ChartMapper.new(model, map, onStatus, transitionSubmaps, options)
     map = map,
     onStatus = onStatus or function() end,
     transition_submaps = transitionSubmaps or {},
+    isolate_teleports = options.isolate_teleports == true,
     clock = options.clock or os.time,
     move_timeout = bounded(options.move_timeout, 12, 60),
     special_timeout = bounded(options.special_timeout, 12, 60),
@@ -215,6 +216,7 @@ function ChartMapper.new(model, map, onStatus, transitionSubmaps, options)
 end
 
 local function clearMoves(self)
+  self.transfer = nil
   self.pending = nil
   self.queue = {}
 end
@@ -253,6 +255,16 @@ function ChartMapper:onOutgoing(command)
   if sessionExit[value] then self:onDisconnect(); return nil end
   if isReadOnly(value) then return nil end
 
+  self.transfer = nil
+  -- A confirmed numeric staff jump has no geographic relationship to its origin.
+  local target = self.isolate_teleports and value and
+    tonumber(value:match("^teleport (%d+)$") or value:match("^goto (%d+)$") or "")
+  if target and self.current_id then
+    abandonMoves(self, now)
+    self.transfer = {to=target, sent_at=now, deadline=now+self.special_timeout}
+    return nil
+  end
+
   local direction = value and self.model.direction(value)
   local category = value and not direction and travelCategory(value)
   if not self.current_id or (not direction and not category) then
@@ -263,6 +275,9 @@ function ChartMapper:onOutgoing(command)
     return nil
   end
 
+  if self.pending and self.pending.same_room_prompt and #self.queue == 0 then
+    clearMoves(self)
+  end
   local timeout = direction and self.move_timeout or self.special_timeout
   if self.ignore_sends_until and now < self.ignore_sends_until then
     self.ignore_sends_until = math.max(self.ignore_sends_until, now + timeout)
@@ -348,7 +363,7 @@ local function freeCoordinates(self, room, partition, source, desired, special)
   return coordinates
 end
 
-local function placeRoom(self, room, record, origin, intent)
+local function placeRoom(self, room, record, origin, intent, transferred)
   if record.exists and not record.placement_needed then
     return self.map:ensureRoom(room, record.coordinates, record.partition)
   end
@@ -357,7 +372,10 @@ local function placeRoom(self, room, record, origin, intent)
   local partition, source, err
   local desired = {x=0, y=0, z=0}
   local besideOrigin = false
-  if intent and self.transition_submaps[intent.category] == true then
+  local from = origin and origin.partition or ""
+  if transferred and (from:match("^dghud:") or from:match("^isolated:")) then
+    partition = "isolated:" .. room.id
+  elseif intent and self.transition_submaps[intent.category] == true then
     partition = "special:" .. room.id
   elseif origin and (intent or origin.game_area == room.area_key) then
     source = self.current_id
@@ -429,6 +447,9 @@ function ChartMapper:onRoom(rawGMCPInfo)
 
   local previous = self.current_id
   local moved = previous ~= room.id
+  local transfer = self.transfer
+  local transferred = transfer and transfer.to == room.id and not isExpired(transfer, now)
+  if transfer and isExpired(transfer, now) then self.transfer = nil end
   local intent, queue
   if moved then
     if self.pending and self.pending.from == previous then intent, queue = self.pending, self.queue end
@@ -448,7 +469,7 @@ function ChartMapper:onRoom(rawGMCPInfo)
     if not placedAndOwned(origin) then origin, intent = nil, nil end
   end
 
-  local ok, err = placeRoom(self, room, record, origin, intent)
+  local ok, err = placeRoom(self, room, record, origin, intent, transferred)
   if not ok then return fail(self, err) end
   local observed, observeErr = observeExits(self, room, intent)
   local centered, centerErr = self.map:setCurrent(room.id)
@@ -483,6 +504,13 @@ end
 
 function ChartMapper:onLine(line)
   if not self:expirePending() then return nil end
+  -- A fresh numbered prompt at the same room can be the only response to
+  -- a failed special exit. Keep the intent for a delayed Room.Info until
+  -- another move is actually sent. Never split an in-flight command burst.
+  if self.pending.kind == "special" and #self.queue == 0 and type(line) == "string" and
+      tonumber(line:match("^%s*%[(%d+)%]%s+%d+/%d+ hp,%s+%d+/%d+ ftg >%s*$")) == self.pending.from then
+    self.pending.same_room_prompt = true
+  end
   local _, kind = ChartMapper.movementFailure(line, self.pending.command)
   if kind == "movement_limit" then
     local rejected = self.pending.from == self.current_id and #self.queue == 0
