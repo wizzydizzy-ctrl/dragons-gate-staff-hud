@@ -547,6 +547,7 @@ end
 
 function Main:refreshClock()
   if self.sheets then self.sheets:flush() end
+  if self.accountTools then self.accountTools:tick() end
   if self.cue_expiry and self.adapter:epoch()>=self.cue_expiry then self:setCombatCue(nil) end
   self:flushSmartAlerts()
   if self.quiet_refresh then self.quiet_refresh:tick() end
@@ -1023,7 +1024,10 @@ local function startInsights(hud,name)
       if room then hud.insights.run.hunt:location(room.num,room.name) end
     end
   end
-  if hud.sheets then hud.sheets:start(first) end
+  if hud.sheets then
+    hud.sheets:start(first)
+    if hud.accountTools and hud.sheets.active then hud.accountTools.orders[hud.sheets.active.key]=nil end
+  end
   hud.insight_identity=first
   hud.insight_checkpoint=os.time()+60
 end
@@ -2224,7 +2228,9 @@ function Main:start()
   self.roster=require("character_roster").new(self.insights.store)
   self.sheets=require("character_sheet").new(self.insights.store,self.insights.enabled)
   self.repairs=require("repairs").new(self.adapter,nil,self.server_time)
+  self.accountTools=require("account_tools").new(self)
   self.repairs.onReady=function(name)
+    if self.accountTools:handlesRepairs() then return true end
     if not self.insight_identity or not self.character_entry_started then return false end
     self.insights.smart:repairReady(name)
   end
@@ -2343,7 +2349,7 @@ function Main:start()
     if action=="practice_panel" then return self.insights:practicePanel() end
     if action=="account_info" then
       local rows,warn=self.roster:report(self.training_returns,self.insight_identity)
-      return rows,warn,self.sheets.enabled
+      return rows,warn,self.sheets.enabled,self.accountTools
     end
     if action=="account_sheet" then
       local sheet=self.sheets:read(key)
