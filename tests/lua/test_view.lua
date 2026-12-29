@@ -135,10 +135,10 @@ test("names pane shows Food Satiated and Water Quenched in jade",function()
 end)
 test("dragon identity displays its lifecycle stage instead of an empty class",function()
   local theme={accent="#d8ae53",jade="#72bd82",muted="#91a098"}; local layout={body_font=20,heading_font=25}
-  for _,stage in ipairs({"1st stage","2nd stage","3rd stage","4th stage"}) do
+  for _,stage in ipairs({"1st stage","2nd stage","3rd stage","4th stage","2nd stage, winged","4th Stage, winged ruby"}) do
     local character={full_name="Test",race="Dragon",class="None",physical={life_stage=stage},alignment="chaos",religious_balance="Balanced"}
     local identity=View.identityContent(character,theme,layout)
-    local expected=stage:gsub(" stage$"," Stage")
+    local expected=stage:match("^%S+").." Stage"
     eq(identity:find("Dragon · "..expected,1,true)~=nil,true); eq(identity:find("Dragon · None",1,true),nil)
     eq(identity:gsub("<br>","\n"):gsub("<[^>]+>",""),"Test\nDragon · "..expected.."\nFood: — · Water: —")
     eq(character.class,"None"); eq(character.physical.life_stage,stage)
