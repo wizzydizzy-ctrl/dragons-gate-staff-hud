@@ -220,7 +220,7 @@ function Large:bindRow(row)
     if not v or not press or self.readOnly or self.compact or self.menu or not Embed.leftButton(e)
         or self.hud.walker:active() or press.item~=row.item or press.origin~=v.current
         or not v.current or self.selected~=row.item.id or self.selected==v.current then return end
-    local action=self.teleportOnDoubleClick and "teleport" or "walk"
+    local action=self.teleportOnDoubleClick and "teleport" or self:walkAction()
     v:receive(action.." "..self.selected.."\n")
   end)
 end
@@ -668,7 +668,7 @@ end
 
 function Large:bind()
   self.teleportOnDoubleClick=not self.readOnly and self.hud.settings and self.hud.settings.edition=="staff"
-  Embed.bind(self,self.teleportOnDoubleClick and "teleport" or "walk")
+  Embed.bind(self,self.teleportOnDoubleClick and "teleport" or nil)
   self.retry:setClickCallback(function(e) self:retryRoute(e) end)
   -- The shared click bindings offer walking. In preview mode inspection must
   -- also work with no active mapper, walker, or current room.
