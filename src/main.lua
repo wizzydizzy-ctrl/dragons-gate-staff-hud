@@ -14,6 +14,7 @@ local WealthDisplay=require("wealth_display")
 local WhoDisplay=require("who_display")
 local SkillSort=require("skill_sort")
 local Roundtime=require("roundtime")
+local Load=require("hud_load")
 local RoundtimeCheck=require("roundtime_check")
 local QuickActions=require("quick_actions")
 local RuneVariables=require("rune_variables")
@@ -523,6 +524,7 @@ function Main:clockDisplay()
   local game=self.clock and self.clock:current(self.adapter:epoch())
   local status=self.view and self.view.refresh_page and self.quiet_refresh and self.quiet_refresh:status()
   return {real_time=real,game_time=Clock.format(game),period=game and game.period or "—",auto_refresh=status,
+    refresh_stats=status and self.quiet_refresh:diagnostics(),
     refresh_success=status and self.quiet_refresh.lastSuccess,
     refresh_history=status and self.quiet_refresh.history and self.quiet_refresh:history(),
     sidebar_health=self.quiet_refresh and self.quiet_refresh.indicators and self.quiet_refresh:indicators(),
@@ -594,7 +596,7 @@ end
 
 function Main:refreshClock()
   self:retryProfileData()
-  if self.sheets then self.sheets:flush() end
+  Load.pulse(self)
   if self.accountTools then self.accountTools:tick() end
   if self.cue_expiry and self.adapter:epoch()>=self.cue_expiry then self:setCombatCue(nil) end
   self:flushSmartAlerts()
@@ -641,8 +643,10 @@ function Main:refreshClock()
   end
   return clock
 end
-function Main:refresh()
+function Main:refresh(source)
   if self.quiet_refresh and self.quiet_refresh.applying then return true end
+  Load.cancel(self)
+  local started=Load.clock(self)
   local normalized=State.normalize(self.adapter:getGMCP(),self.collector and self.collector.snapshot or {})
   if self.equipped then normalized.equipment.slots=self.equipped:display(self.adapter:epoch()) end
   local posture=self.posture and self.posture:status() or nil
@@ -678,8 +682,13 @@ function Main:refresh()
     end
   end
   normalized.tactical=self.tactical and self.tactical:status() or nil
+  if source=="vitals" and self.view.updateVitals and self.view:updateVitals(normalized) then
+    Load.done(self,started)
+    return true
+  end
   self.view:update(normalized); if self.chat then self.chat:syncCharacter() end
   self:syncMapSpecialLines()
+  Load.done(self,started)
   return true
 end
 function Main:refreshCharacterData()
@@ -1252,6 +1261,7 @@ function Main:onCharacterEntry(name)
   return ok,err
 end
 function Main:onCharacterExit(reason)
+  Load.reset(self)
   self.equipped=require("equipment_tracker").new()
   if self.sheets then self.sheets:finish(true) end
   if self.map_review then self.map_review:observe("flush") end
@@ -1529,7 +1539,9 @@ function Main:onRoundtime(value,metadata)
   if source=="text" and self.roundtime_check then self.roundtime_check:onDelay(value) end
   if self.roundtime_display==0 and self.roundtime_timer then self.adapter:cancelTimer(self.roundtime_timer); self.roundtime_timer=nil end
   if self.walker then self.walker:onRoundtime(self.roundtime_display) end
-  self:refresh(); self:scheduleRoundtimeTick(); return true
+  if source~="gmcp" then self:refresh()
+  elseif not Load.queue(self) then self:refresh("vitals") end
+  self:scheduleRoundtimeTick(); return true
 end
 function Main:applyResponsiveLayout(state)
   local vitals=(state or self.last_state or {}).vitals
@@ -2295,7 +2307,7 @@ function Main:start()
       and not (self.posture and self.posture:restProtected())
       and not (self.updater and self.updater.lock)
       and not (self.collector and self.collector.active)
-      and not (self.quiet_refresh and self.quiet_refresh.active)
+      and not (self.quiet_refresh and (self.quiet_refresh.active or self.quiet_refresh:congested()))
       and not (self.roller and self.roller.state and self.roller.state.active)
   end)
   -- Replies have no request IDs. A replacement cannot safely inherit an old
@@ -2867,6 +2879,7 @@ function Main:start()
     self:refresh()
   end) end
   self.runtime.events[#self.runtime.events+1]=self.adapter:addEvent("sysExitEvent",function()
+    Load.reset(self)
     if self.sheets then self.sheets:finish(true) end
     self:retryProfileData(true)
     if self.quiet_refresh then self.quiet_refresh:reset() end
@@ -3261,6 +3274,7 @@ function Main:restoreMainInputAlignment()
   return restored,err
 end
 function Main:shutdown()
+  Load.reset(self)
   if self.posture then self.posture:cancelSync() end
   if self.sheets then self.sheets:finish(false) end
   self:retryProfileData(true)
