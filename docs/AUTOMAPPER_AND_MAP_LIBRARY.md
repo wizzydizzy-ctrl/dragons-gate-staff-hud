@@ -2,7 +2,7 @@
 
 [Back to the Complete DGHUD Guide](DGHUD_GUIDE.md)
 
-Applies to DGHUD v0.4.67. To check for an update without installing it, enter:
+Applies to DGHUD v0.4.68. To check for an update without installing it, enter:
 
 ```text
 dghud check
@@ -106,6 +106,10 @@ Double-click a room on the active **Large Map** to send `teleport <room number>`
 Wait for the game to report your current room and finish any movement first. Use **Stop** if a walk is in progress. The game checks your permissions and the marker moves only after the game confirms your new room.
 
 To walk, click once and choose **Walk**. Double-clicking a room on the embedded map still uses the walker. Use **Preview World Map** to browse with all movement disabled.
+
+### Casting while walking
+
+You can cast Vigor or another spell during an autowalk. DGHUD waits for the current step to finish and the spell delay to clear, then continues to the same destination. If the spell gives no delay, the walk continues after a short pause. Use `walkstop` to stay where you are.
 
 ### Falls and interrupted walks
 
